@@ -1,0 +1,87 @@
+import simuladores.*
+import participantes.*
+import pruebas.*
+
+// ── Tests obligatorios ───────────────────────────────────────
+// 1. Supervivencia sin animales otorga 8 puntos
+test "supervivencia extrema sin animales otorga 8 puntos" {
+  supervivenciaExtrema.quitarAnimales()
+  assert.equals(8, supervivenciaExtrema.puntosQueDa(franco))
+}
+
+// 2. Escape táctico aumenta puntos tras cada participación
+test "escape táctico aumenta puntos luego de cada participación" {
+  assert.equals(10, escapeTactico.puntosQueDa(franco))
+  santos.intentarPrueba(franco, escapeTactico)
+  assert.equals(12, escapeTactico.puntosQueDa(franco))
+  santos.intentarPrueba(franco, escapeTactico)
+  assert.equals(14, escapeTactico.puntosQueDa(franco))
+}
+
+// 3. Franco realiza todas las pruebas y queda con 40 puntos
+test "Santos hace que milazzo realice todas las pruebas y queda con 40 puntos" {
+  supervivenciaExtrema.quitarAnimales()
+  // escapeTactico empieza en 10 pts → franco obtiene 20 (peligrosa × 2)
+  // supervivencia sin animales = 8 pts (no peligrosa) → 8
+  // entrevista: franco sabe llorar = 12 pts (no peligrosa) → 12
+  // Total: 20 + 8 + 12 = 40
+  santos.intentarTodasLasPruebas(franco)
+  assert.equals(40, medina.famaDe(franco))
+}
+
+// 4. Franco obtiene el doble al hacer supervivencia con animales
+test "Medina informa puntos de franco con doble por prueba peligrosa con animales" {
+  supervivenciaExtrema.agregarAnimales()
+  santos.intentarPrueba(franco, supervivenciaExtrema)
+  // 15 puntos × 2 = 30; empieza en 0 → queda con 30
+  assert.equals(30, medina.famaDe(franco))
+}
+
+// 5. Douglas con llanto aprendido + entrevista queda con 22 puntos
+test "Douglas tiene 22 puntos luego de aprender llanto y hacer entrevista" {
+  ravenna.ensenarLlanto(douglas)
+  santos.intentarPrueba(douglas, entrevistaTelevosiva)
+  // Douglas empieza con 10; entrevista con llanto = 12 → 22
+  assert.equals(22, medina.famaDe(douglas))
+}
+
+// 6. Promedio inicial es 5 puntos
+test "al inicio los participantes tienen promedio de 5 puntos de fama" {
+  // franco = 0, tamazaki = 5, douglas = 10 → promedio = 5
+  assert.equals(5, medina.promedioFama())
+}
+
+// 7. Al inicio 1 feliz; luego de que franco hace las 3 pruebas hay 2 felices
+test "al inicio 1 feliz y luego de que milazzo hace las 3 pruebas hay 2 felices" {
+  // Al inicio: franco(0) no feliz, tamazaki(5) no feliz (no hizo peligrosa),
+  //            douglas siempre feliz → 1 feliz
+  assert.equals(1, medina.cantidadFelices())
+  
+  supervivenciaExtrema.quitarAnimales()
+  santos.intentarTodasLasPruebas(franco)
+  // Franco queda con 40 → feliz; douglas sigue feliz → 2 felices
+  assert.equals(2, medina.cantidadFelices())
+}
+
+// ── Tests opcionales (excepciones) ──────────────────────────
+// 8. Tamazaki no puede realizar más de 4 pruebas
+test "Tamazaki no puede realizar más de 4 pruebas" {
+  // Hace 4 pruebas físicas válidas (escape táctico es físico y peligroso)
+  santos.intentarPrueba(tamazaki, escapeTactico)
+  santos.intentarPrueba(tamazaki, escapeTactico)
+  santos.intentarPrueba(tamazaki, escapeTactico)
+  santos.intentarPrueba(tamazaki, escapeTactico)
+  // La 5ª debe lanzar excepción
+  assert.throwsExceptionWithMessage(
+    "El participante no puede realizar la prueba",
+    { santos.intentarPrueba(tamazaki, escapeTactico) }
+  )
+}
+
+// 9. Douglas no puede realizar pruebas peligrosas
+test "Douglas Jones no puede realizar pruebas peligrosas" {
+  assert.throwsExceptionWithMessage(
+    "El participante no puede realizar la prueba",
+    { santos.intentarPrueba(douglas, escapeTactico) }
+  )
+}
